@@ -1,0 +1,9 @@
+services:
+  local-pages:
+    image: INSERT DOCKERFILE IMAGE HASH HERE
+    ports:
+      - "8080:80" # can be customized however you like
+    environment:
+      - GH_REPO=INSERT YOUR REPO HERE
+      # - GH_PAT=PAT_HERE, only needed for private repos
+      # - GH_USER=USERNAME, only needed for private repos

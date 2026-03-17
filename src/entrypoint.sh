@@ -1,7 +1,16 @@
 #!/bin/sh
 
+show_error() {
+    mv /usr/share/nginx/html/error.html /usr/share/nginx/html/index.html
+    nginx -s reload
+}
+
 pat=1
 
+echo "starting nginx..."
+nginx -g 'daemon off;' &
+echo "nginx started"
+sleep 2
 echo "Attempting to clone git repo"
 if [ -z "$GH_PAT" ]; then
     echo "No PAT set, assuming public repo..."
@@ -11,13 +20,13 @@ fi
 if [ "$pat" -eq 1 ]; then
     if [ -z "$GH_USER"]; then
         echo "PAT was given but no username was given, exiting..."
-        exit 1
+        show_error
     fi
 fi
 
 if [ -z "$GH_REPO" ]; then
     echo "No github repository set, FAILED TO CLONE REPO!!!"
-    exit 1
+    show_error
 fi
 
 clean_url="${GH_REPO#*github.com/}"
@@ -36,6 +45,5 @@ fi
 rm -rf /usr/share/nginx/html/*
 cp -r clone-temp/. /usr/share/nginx/html/
 
-echo "Starting nginx..."
-nginx -g 'daemon off;'
-echo "nginx started"
+nginx -s reload
+wait
